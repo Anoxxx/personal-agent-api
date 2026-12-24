@@ -1,15 +1,19 @@
 """Local operator commands."""
 
 import argparse
+import asyncio
 import os
 import secrets
+import socket
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import httpx
 import uvicorn
 
 from .api import create_app
-from .config import load_settings
+from .config import load_settings, settings_from
 from .store import Conflict, Store
 
 
@@ -20,11 +24,73 @@ def init():
     print("Created .env with a private key. Start the demo with paa serve.")
 
 
+def turn(agent, prompt):
+    return {"model": agent, "messages": [{"role": "user", "content": prompt}]}
+
+
+async def check_demo(client, key):
+    if (await client.get("/v1/models")).status_code != 401:
+        raise ValueError("Demo failed. Expected HTTP 401 without a key.")
+    client.headers["Authorization"] = "Bearer " + key
+    models = (await client.get("/v1/models")).raise_for_status().json()
+    if [model["id"] for model in models["data"]] != ["demo"]:
+        raise ValueError("Demo failed. Expected only the demo route.")
+
+    chat = await client.post("/v1/chat/completions", json=turn("demo", "hello"))
+    result = chat.raise_for_status().json()
+    reply = result["choices"][0]["message"]["content"]
+    if reply != "Echo: hello":
+        raise ValueError("Demo failed. Unexpected chat reply.")
+    job = (await client.get("/v1/jobs/" + result["job_id"])).raise_for_status().json()
+    if job["status"] != "completed" or job["reply"] != reply:
+        raise ValueError("Demo failed. The saved job did not match the chat reply.")
+    return reply
+
+
+async def demo():
+    # Keep the same socket from port allocation through shutdown. Only this process owns it.
+    with (
+        TemporaryDirectory(prefix="paa-demo-") as folder,
+        socket.create_server(("127.0.0.1", 0)) as sock,
+    ):
+        config = settings_from(
+            {
+                "PAA_API_KEY": secrets.token_urlsafe(32),
+                "PAA_DEMO": "1",
+                "PAA_DB": str(Path(folder) / "jobs.sqlite3"),
+                "PAA_WAIT_SECONDS": "5",
+            }
+        )
+        server = uvicorn.Server(
+            uvicorn.Config(
+                create_app(config),
+                access_log=False,
+                log_level="error",
+                ws="none",
+                workers=1,
+            )
+        )
+        task = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            url = f"http://127.0.0.1:{sock.getsockname()[1]}"
+            async with httpx.AsyncClient(base_url=url, trust_env=False, timeout=8) as client:
+                reply = await check_demo(client, config.api_key)
+        finally:
+            server.should_exit = True
+            await task
+    print("Local demo passed. No agent account was contacted.")
+    print("The gateway rejected a request without a key (HTTP 401).")
+    print(f"Chat and the saved job both returned '{reply}'.")
+    print("The temporary gateway stopped and its database was removed.")
+    print("For a lasting setup, run 'paa init' in a new folder.")
+    print("Review routes with 'paa doctor' before starting 'paa serve'.")
+
+
 def ask(args, config):
     response = httpx.post(
         f"http://127.0.0.1:{args.port}/v1/chat/completions",
         headers={"Authorization": "Bearer " + config.api_key},
-        json={"model": args.agent, "messages": [{"role": "user", "content": args.prompt}]},
+        json=turn(args.agent, args.prompt),
         timeout=config.wait_seconds + 10,
         trust_env=False,
     )
@@ -72,6 +138,8 @@ def manual(store, agent, job_id):
 def run(args):
     if args.command == "init":
         return init()
+    if args.command == "demo":
+        return asyncio.run(demo())
     config = load_settings()
     if args.command == "doctor":
         print("Local configuration only. No connectivity checks.")
@@ -111,6 +179,7 @@ def run(args):
 def parser():
     p = argparse.ArgumentParser(description="Call your own personal agents.")
     commands = p.add_subparsers(dest="command", required=True)
+    commands.add_parser("demo", help="Test a temporary local gateway without setup or an account")
     commands.add_parser("init", help="Create a private .env file")
     commands.add_parser("doctor", help="Show route configuration without sending any requests")
     serve = commands.add_parser("serve", help="Start the local gateway")
