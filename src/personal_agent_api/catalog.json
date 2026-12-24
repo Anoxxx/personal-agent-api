@@ -1,0 +1,130 @@
+{
+  "source": "https://personalagenteval.com/leaderboard/",
+  "as_of": "2026-12-24",
+  "setups": {
+    "atomic-agents": [
+      "Atomic Agents"
+    ],
+    "deepseek-harness": [
+      "DeepSeek Harness"
+    ],
+    "dots": [
+      "OpenAI Dots"
+    ],
+    "duet": [
+      "Claude Duet"
+    ],
+    "fo": [
+      "Fo"
+    ],
+    "gemini-spark": [
+      "Gemini Spark"
+    ],
+    "grok-bot": [
+      "Grok Bot"
+    ],
+    "hark-pro": [
+      "Hark Pro"
+    ],
+    "hermes": [
+      "Hermes Agent"
+    ],
+    "hey-momo": [
+      "Hey Momo"
+    ],
+    "instinct": [
+      "Instinct"
+    ],
+    "kimi-ai-agent": [
+      "Kimi AI Agent"
+    ],
+    "leon": [
+      "Leon"
+    ],
+    "letta": [
+      "Letta"
+    ],
+    "lifeos": [
+      "LifeOS"
+    ],
+    "linger": [
+      "Linger"
+    ],
+    "manus-cue": [
+      "Manus Cue"
+    ],
+    "mem0": [
+      "Mem0"
+    ],
+    "mirix": [
+      "MIRIX"
+    ],
+    "muse": [
+      "Muse Wonder",
+      "Muse Spark"
+    ],
+    "nanobot": [
+      "nanobot"
+    ],
+    "nanoclaw": [
+      "NanoClaw"
+    ],
+    "nanomuse": [
+      "nanoMuse"
+    ],
+    "nod": [
+      "Nod"
+    ],
+    "open-instinct": [
+      "Open Instinct"
+    ],
+    "openclaw": [
+      "OpenClaw"
+    ],
+    "openduet": [
+      "OpenDuet"
+    ],
+    "openjarvis": [
+      "OpenJarvis"
+    ],
+    "openmanus": [
+      "OpenManus"
+    ],
+    "openpoke": [
+      "OpenPoke"
+    ],
+    "pally": [
+      "Pally"
+    ],
+    "personaagent": [
+      "PersonaAgent"
+    ],
+    "poke": [
+      "Poke"
+    ],
+    "qwen-go": [
+      "Qwen Go"
+    ],
+    "soduwork": [
+      "SoduWork"
+    ],
+    "supermemory": [
+      "Supermemory"
+    ],
+    "today": [
+      "Today"
+    ],
+    "tomo": [
+      "Tomo"
+    ],
+    "town": [
+      "Town"
+    ],
+    "vellum": [
+      "Vellum"
+    ],
+    "zeroclaw": [
+      "ZeroClaw"
+    ]
+  }
+}

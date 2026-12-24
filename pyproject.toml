@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "personal-agent-api"
+version = "0.1.0"
+description = "Call your existing personal assistants through one local HTTP API."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+  "filelock>=3.20,<4",
+  "httpx>=0.28,<1",
+  "python-dotenv>=1.1,<2",
+  "starlette>=0.49,<2",
+  "uvicorn>=0.35,<1",
+]
+
+[project.optional-dependencies]
+mcp = ["fastmcp>=4.1.3,<5"]
+dev = [
+  "fastmcp>=4.1.3,<5",
+  "openai>=1.100,<4",
+  "pytest>=8,<10",
+  "pytest-asyncio>=1,<2",
+  "ruff>=0.12",
+  "build>=1.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/Anoxxx/personal-agent-api"
+Issues = "https://github.com/Anoxxx/personal-agent-api/issues"
+
+[project.scripts]
+paa = "personal_agent_api.cli:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+ignore = ["E501"]

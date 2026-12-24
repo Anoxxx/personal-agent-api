@@ -1,0 +1,15 @@
+# Copy to agents.toml. Use an agent endpoint you control.
+[agents.myagent]
+url = "http://127.0.0.1:9000"
+model = "my-agent"
+key_env = "MY_KEY"
+
+# An agent that can periodically call your MCP tools
+# [agents.inbox-agent]
+# mcp_key_env = "INBOX_MCP_KEY"
+
+# An agent with a webhook trigger and MCP tools
+# [agents.webhook-agent]
+# webhook_url = "https://your-agent.example/hooks/inbox"
+# key_env = "WEBHOOK_KEY"
+# mcp_key_env = "WEBHOOK_MCP_KEY"

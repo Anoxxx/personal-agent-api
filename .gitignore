@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+agents.toml
+bridge.toml
+proxy.toml
+.paa/
+*.sqlite*
+*.db*
+data/
+.venv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+.DS_Store
+# Credentials from local bridge setups
+pairing.json
+identity.json
+sdk_token
+*.pem

@@ -1,0 +1,42 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check . && ruff format --check .
+      - run: python -m pytest -q --ignore=tests/test_bridges.py
+      - run: python -m build
+
+  bridges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the two upstream applications at tested revisions
+        run: |
+          python -m pip install -e '.[dev]' \
+            'dots-bridge @ git+https://github.com/uezo/dots-bridge.git@46010a7bd840ae673cccf432d321e53732243152' \
+            'muse-proxy @ git+https://github.com/uezo/muse-proxy.git@627fbfbee3593a54862122eb50ff28c299b5836f'
+          python -c "import dots_bridge, muse_proxy.app"
+      - run: python -m pytest -q tests/test_bridges.py
