@@ -23,11 +23,18 @@ cd personal-agent-api
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-paa init
-paa serve
+paa demo
 ```
 
-Install with `python -m pip install -e '.[mcp]'` if you plan to use connector routes.
+Look for `Local demo passed`. Only the offline demo runs. The temporary gateway rejects a request without a key, replies `Echo: hello` to an authenticated chat and reads the same reply from the job database. It stops and removes its temporary files before reporting success. This check skips your agent settings and any running gateway.
+
+To keep a gateway running, use the same terminal. Install with `python -m pip install -e '.[mcp]'` if you plan to use connector routes. Review the routes shown by `paa doctor` before starting the server.
+
+```sh
+paa init
+paa doctor
+paa serve
+```
 
 `paa serve` listens on `127.0.0.1:8787`. Use `--port` to pick another port. Run one `paa serve` per folder.
 
@@ -50,7 +57,9 @@ curl -s http://127.0.0.1:8787/v1/models -H "Authorization: Bearer $PAA_API_KEY"
 
 ## How configuration works
 
-- Every `paa` command reads `.env` from the current folder. Variables already set in your environment take precedence.
+- `paa demo` ignores `.env`, `agents.toml` and agent settings in your environment.
+- `paa init` creates a private `.env` and refuses to overwrite one.
+- All other commands read `.env` from the current folder. Variables already set in your environment take precedence.
 - Run `paa serve`, `paa mcp` and `paa manual` from the same folder. They share the job database at `.paa/jobs.sqlite3`.
 - A route turns on when its key is present. Restart `paa serve` after every change.
 - `paa doctor` lists configured routes. It sends no requests, so a listed route can still fail.

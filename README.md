@@ -20,9 +20,22 @@ cd personal-agent-api
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
+paa demo
+```
+
+Look for `Local demo passed` and `Echo: hello`. This command runs a temporary gateway on a free loopback port. It checks authentication, sends a message and reads the saved job. It skips your configuration, uses no agent account and cleans up when it finishes.
+
+## Keep the gateway running
+
+To try your own requests, stay in the same terminal and run the following commands.
+
+```sh
 paa init
+paa doctor
 paa serve
 ```
+
+`paa doctor` lists local routes. Review them before starting the gateway.
 
 `paa init` writes `.env` with a random `PAA_API_KEY` and `PAA_DEMO=1`. It never overwrites an existing `.env`. `paa serve` listens on `127.0.0.1:8787`.
 
